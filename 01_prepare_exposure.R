@@ -43,24 +43,3 @@ pm25 <- env %>%
   select(-YEAR)
 
 saveRDS(list(temp = temp, pm25 = pm25), file.path(output_dir, "exposure.rds"))
-
-# (4) Table S2: temperature distribution by 3-year period
-periods <- lapply(2015:2022, function(y) y:(y + 2))
-
-table_s2 <- bind_rows(lapply(periods, function(p) {
-  t <- env$temperature_celsius[env$YEAR %in% p]
-  data.frame(period = paste(min(p), max(p), sep = "-"),
-             p01    = quantile(t, 0.01, na.rm = TRUE),
-             mean   = mean(t, na.rm = TRUE),
-             p75    = quantile(t, 0.75, na.rm = TRUE),
-             p90    = quantile(t, 0.90, na.rm = TRUE),
-             p99    = quantile(t, 0.99, na.rm = TRUE))
-}))
-
-table_s2 <- bind_rows(table_s2,
-                      data.frame(period = "SD", t(sapply(table_s2[, -1], sd))))
-table_s2[, -1] <- round(table_s2[, -1], 2)
-rownames(table_s2) <- NULL
-
-write.csv(table_s2, file.path(output_dir, "TableS2_temperature_distribution.csv"),
-          row.names = FALSE)
