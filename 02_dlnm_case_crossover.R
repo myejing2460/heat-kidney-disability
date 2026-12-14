@@ -44,11 +44,8 @@ fit_dlnm <- function(data, lag_max = LAG_MAX, ref = REF_PCT, compare = COMPARE_P
                    argvar = list(fun = "ns", df = 4),
                    arglag = list(fun = "strata"))
 
-  model   <- clogit(CASE_YN ~ cb + pm25_ma02 + strata(ID), data = data)
-  reduced <- crossreduce(cb, model, cen = ref)
-  bvar    <- onebasis(data$tmean_perc_lag0, fun = "ns", df = 4)
-  pred    <- crosspred(bvar, coef = coef(reduced), vcov = vcov(reduced),
-                       model.link = "log", cen = ref, at = 0:100)
+  model <- clogit(CASE_YN ~ cb + pm25_ma02 + strata(ID), data = data)
+  pred  <- crosspred(cb, model, cen = ref, at = 0:100, model.link = "log")
 
   k <- as.character(compare)
   list(pred = pred,
